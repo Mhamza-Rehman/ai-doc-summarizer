@@ -1,0 +1,8 @@
+nltk
+scikit-learn
+streamlit
+pdfplumber
+reportlab
+pandas
+numpy
+pytest
