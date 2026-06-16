@@ -1,3 +1,4 @@
+# Dependencies for the AI-powered document summarization system will be listed here.
 nltk
 scikit-learn
 streamlit
