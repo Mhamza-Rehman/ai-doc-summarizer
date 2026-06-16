@@ -60,6 +60,19 @@ def score_sentences(sentences: list[str], word_frequencies: dict[str, float]) ->
     return sentence_scores
 
 
+def clean_summary(sentences: list[str]) -> str:
+    """Join summary sentences into a readable paragraph.
+
+    Args:
+        sentences: Sentences selected for the final summary.
+
+    Returns:
+        A single cleaned summary string with normalized spacing.
+    """
+    cleaned_sentences = [sentence.strip() for sentence in sentences if sentence and sentence.strip()]
+    return " ".join(cleaned_sentences)
+
+
 def generate_summary(text: str, summary_ratio: float = 0.3) -> str:
     """Generate an extractive summary from input text.
 
@@ -80,11 +93,11 @@ def generate_summary(text: str, summary_ratio: float = 0.3) -> str:
 
     word_frequencies = calculate_word_frequencies(text)
     if not word_frequencies:
-        return " ".join(sentences[:1]).strip()
+        return clean_summary(sentences[:1])
 
     sentence_scores = score_sentences(sentences, word_frequencies)
     if not sentence_scores:
-        return " ".join(sentences[:1]).strip()
+        return clean_summary(sentences[:1])
 
     sentence_count = max(1, int(round(len(sentences) * summary_ratio)))
     sentence_count = min(sentence_count, len(sentences))
@@ -95,5 +108,5 @@ def generate_summary(text: str, summary_ratio: float = 0.3) -> str:
         reverse=True,
     )
     top_indices = sorted(index for index, _ in ranked_sentences[:sentence_count])
-
-    return " ".join(sentences[index] for index in top_indices).strip()
+    selected_sentences = [sentences[index] for index in top_indices]
+    return clean_summary(selected_sentences)
