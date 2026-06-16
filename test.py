@@ -1,5 +1,13 @@
-from src.preprocessing import preprocess_text
+from src.summarizer import generate_summary
 
-text = "Artificial Intelligence is transforming industries. Machine learning is a subset of AI."
+text = """
+Artificial Intelligence is transforming industries.
+AI helps companies automate repetitive tasks.
+Machine learning is a subset of AI.
+The weather is sunny today.
+AI is being adopted worldwide.
+"""
 
-print(preprocess_text(text))
+summary = generate_summary(text, 0.4)
+
+print(summary)
