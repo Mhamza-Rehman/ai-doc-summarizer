@@ -10,8 +10,6 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Union
 
-import pdfplumber
-
 PathLike = Union[str, Path]
 
 
@@ -51,6 +49,7 @@ def load_pdf(file_path: PathLike) -> str:
 
     Raises:
         FileNotFoundError: If the file does not exist.
+        ModuleNotFoundError: If pdfplumber is not installed.
         ValueError: If the PDF is empty or contains no extractable text.
         RuntimeError: If PDF extraction fails.
     """
@@ -59,8 +58,14 @@ def load_pdf(file_path: PathLike) -> str:
         raise FileNotFoundError(f"PDF file not found: {path}")
 
     try:
+        import pdfplumber
+
         with pdfplumber.open(path) as pdf:
             pages_text = [(page.extract_text() or "").strip() for page in pdf.pages]
+    except ModuleNotFoundError as exc:
+        raise ModuleNotFoundError(
+            "pdfplumber is required to load PDF files. Install it with `pip install pdfplumber`."
+        ) from exc
     except Exception as exc:  # pragma: no cover - re-raised with context
         raise RuntimeError(f"Failed to extract text from PDF: {path}") from exc
 
