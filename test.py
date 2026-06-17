@@ -1,21 +1,12 @@
-from src.analytics import (
-    get_word_frequencies,
-    extract_keywords,
-    get_sentence_scores
-)
+from src.exporter import export_txt, export_pdf
 
-text = """
+summary = """
 Artificial Intelligence is transforming industries.
-AI helps companies automate repetitive tasks.
 Machine learning is a subset of AI.
-AI is being adopted worldwide.
 """
 
-print("Keywords:")
-print(extract_keywords(text))
+txt_file = export_txt(summary, "exports/summary.txt")
+pdf_file = export_pdf(summary, "exports/summary.pdf")
 
-print("\nWord Frequencies:")
-print(get_word_frequencies(text))
-
-print("\nSentence Scores:")
-print(get_sentence_scores(text))
+print(txt_file)
+print(pdf_file)
