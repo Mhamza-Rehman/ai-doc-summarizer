@@ -9,6 +9,8 @@ from __future__ import annotations
 
 from collections import Counter
 
+from sklearn.feature_extraction.text import TfidfVectorizer
+
 from src.preprocessing import preprocess_text, split_sentences
 
 
@@ -73,12 +75,21 @@ def clean_summary(sentences: list[str]) -> str:
     return " ".join(cleaned_sentences)
 
 
-def generate_summary(text: str, summary_ratio: float = 0.3) -> str:
-    """Generate an extractive summary from input text.
+def _select_top_sentences(sentences: list[str], scores: dict[int, float], summary_ratio: float) -> list[str]:
+    """Select the highest-scoring sentences while preserving original order."""
+    if not sentences:
+        return []
 
-    The function splits the text into sentences, computes word frequencies,
-    scores each sentence, and returns the highest-scoring sentences in their
-    original order.
+    sentence_count = max(1, int(round(len(sentences) * summary_ratio)))
+    sentence_count = min(sentence_count, len(sentences))
+
+    ranked_indices = sorted(scores, key=scores.get, reverse=True)[:sentence_count]
+    ordered_indices = sorted(ranked_indices)
+    return [sentences[index] for index in ordered_indices]
+
+
+def generate_tfidf_summary(text: str, summary_ratio: float = 0.3) -> str:
+    """Generate an extractive summary using TF-IDF sentence scoring.
 
     Args:
         text: The text to summarize.
@@ -91,22 +102,59 @@ def generate_summary(text: str, summary_ratio: float = 0.3) -> str:
     if not sentences:
         return ""
 
-    word_frequencies = calculate_word_frequencies(text)
-    if not word_frequencies:
-        return clean_summary(sentences[:1])
+    if len(sentences) == 1:
+        return clean_summary(sentences)
 
-    sentence_scores = score_sentences(sentences, word_frequencies)
-    if not sentence_scores:
-        return clean_summary(sentences[:1])
-
-    sentence_count = max(1, int(round(len(sentences) * summary_ratio)))
-    sentence_count = min(sentence_count, len(sentences))
-
-    ranked_sentences = sorted(
-        enumerate(sentences),
-        key=lambda item: sentence_scores.get(item[1], 0.0),
-        reverse=True,
-    )
-    top_indices = sorted(index for index, _ in ranked_sentences[:sentence_count])
-    selected_sentences = [sentences[index] for index in top_indices]
+    vectorizer = TfidfVectorizer()
+    tfidf_matrix = vectorizer.fit_transform(sentences)
+    scores = {index: float(tfidf_matrix[index].sum()) for index in range(len(sentences))}
+    selected_sentences = _select_top_sentences(sentences, scores, summary_ratio)
     return clean_summary(selected_sentences)
+
+
+def generate_summary(
+    text: str,
+    summary_ratio: float = 0.3,
+    method: str = "frequency",
+) -> str:
+    """Generate an extractive summary from input text.
+
+    Supported methods:
+    - "frequency": Frequency-based sentence scoring.
+    - "tfidf": TF-IDF based sentence scoring.
+
+    Args:
+        text: The text to summarize.
+        summary_ratio: Fraction of sentences to keep in the summary.
+        method: Summarization method to use.
+
+    Returns:
+        A summary string. Empty input returns an empty string.
+
+    Raises:
+        ValueError: If an unsupported summarization method is requested.
+    """
+    if method == "frequency":
+        sentences = split_sentences(text)
+        if not sentences:
+            return ""
+
+        word_frequencies = calculate_word_frequencies(text)
+        if not word_frequencies:
+            return clean_summary(sentences[:1])
+
+        sentence_scores = score_sentences(sentences, word_frequencies)
+        if not sentence_scores:
+            return clean_summary(sentences[:1])
+
+        indexed_scores = {
+            index: sentence_scores.get(sentence, 0.0)
+            for index, sentence in enumerate(sentences)
+        }
+        selected_sentences = _select_top_sentences(sentences, indexed_scores, summary_ratio)
+        return clean_summary(selected_sentences)
+
+    if method == "tfidf":
+        return generate_tfidf_summary(text, summary_ratio)
+
+    raise ValueError(f"Unsupported summarization method: {method}")

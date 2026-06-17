@@ -8,6 +8,8 @@ The weather is sunny today.
 AI is being adopted worldwide.
 """
 
-summary = generate_summary(text, 0.4)
+print("Frequency:")
+print(generate_summary(text, 0.4, method="frequency"))
 
-print(summary)
+print("\nTF-IDF:")
+print(generate_summary(text, 0.4, method="tfidf"))
