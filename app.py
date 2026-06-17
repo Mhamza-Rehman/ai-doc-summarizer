@@ -50,7 +50,7 @@ def format_sentence_scores(scores: dict[str, float]) -> list[tuple[str, float]]:
 
 def main() -> None:
     """Render the Streamlit application."""
-    st.set_page_config(page_title="AI Document Summarizer", page_icon="📝", layout="wide")
+    st.set_page_config(page_title="AI Document Summarizer", page_icon="AI", layout="wide")
     st.title("AI-Powered Document Summarizer")
     st.write("Paste text or upload a TXT/PDF file to generate a summary and basic text analytics.")
 
